@@ -49,21 +49,17 @@ services:
       - /data/homeassistant/mosquitto/data:/mosquitto/data
       - /data/homeassistant/mosquitto/log:/mosquitto/log
 ##
-  whisper:
-    container_name: Whisper
-    image: docker.io/rhasspy/wyoming-whisper:latest
+  wyoming-hailo-whisper:
+    image: docker.io/gmatarrubia/wyoming-hailo10h-whisper:5.3.0
+    environment:
+      WYOMING_LANGUAGE=es
     network_mode: host
-
     volumes:
       - ./whisper:/data
       - /etc/timezone:/etc/timezone:ro
       - /etc/localtime:/etc/localtime:ro
-    environment:
-      - TZ=Europe/Madrid
-      - CUDA_VERSION=10.2
-#      - WHYSPER_LANGUAGE=es_ES
-#      - WHYSPER_MODEL=small-int8
-    command: --model small-int8 --language es
+    devices:
+      - /dev/h1x-0:/dev/h1x-0
     restart: unless-stopped
 ##
   piper:
@@ -95,6 +91,7 @@ services:
       - CUDA_VERSION=10.2
     command: --preload-model 'ok_nabu' --custom-model-dir /custom
     restart: unless-stopped
+
   # adguardhome:
   #   image: docker.io/adguard/adguardhome:latest
   #   container_name: adguardhome
