@@ -37,12 +37,16 @@ CORE_IMAGE_EXTRA_INSTALL += " \
     nano \
     ssh-keys \
     podman-homeassistant \
+    podman-immich \
     util-linux-lsblk \
     bluez5 \
     raspi-gpio \
     rpio \
     rpi-gpio \
+    rpi-temp-sensor \
     htop \
+    net-tools \
+    lsof \
     rsync \
     expand-fs-service \
     e2fsprogs-resize2fs \

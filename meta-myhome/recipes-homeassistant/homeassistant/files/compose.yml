@@ -48,22 +48,19 @@ services:
       - /data/homeassistant/mosquitto/config:/mosquitto/config
       - /data/homeassistant/mosquitto/data:/mosquitto/data
       - /data/homeassistant/mosquitto/log:/mosquitto/log
-##
-  whisper:
-    container_name: Whisper
-    image: docker.io/rhasspy/wyoming-whisper:latest
+  wyoming-hailo-whisper:
+    container_name: whisper-hailo
+    image: docker.io/gmatarrubia/wyoming-hailo10h-whisper:5.3.0
+    environment:
+      WYOMING_LANGUAGE=es
+      HAILO_VDEVICE_GROUP_ID="SHARED"
     network_mode: host
-
     volumes:
       - ./whisper:/data
       - /etc/timezone:/etc/timezone:ro
       - /etc/localtime:/etc/localtime:ro
-    environment:
-      - TZ=Europe/Madrid
-      - CUDA_VERSION=10.2
-#      - WHYSPER_LANGUAGE=es_ES
-#      - WHYSPER_MODEL=small-int8
-    command: --model small-int8 --language es
+    devices:
+      - /dev/h1x-0:/dev/h1x-0
     restart: unless-stopped
 ##
   piper:
@@ -95,33 +92,7 @@ services:
       - CUDA_VERSION=10.2
     command: --preload-model 'ok_nabu' --custom-model-dir /custom
     restart: unless-stopped
-  adguardhome:
-    image: docker.io/adguard/adguardhome:latest
-    container_name: adguardhome
-    restart: unless-stopped
-    ports:
-      # Expose port 53 on TCP and UDP for DNS queries
-      - "53:53/tcp"
-      - "53:53/udp"
-      # Expose port 67 on UDP for DHCP server
-      #- "67:67/udp"
-      # Expose port 68 on UDP for DHCP client
-      - "68:68/udp"
-      # Expose port 80 on TCP for HTTP web interface
-      - "80:80/tcp"
-      # Expose port 3000 on TCP for AdGuard Home's API
-      - "3000:3000/tcp"
-      # Expose port 853 on TCP for DNS-over-TLS (DoT)
-      - "853:853/tcp"
-      # Expose port 784 on UDP for DNS-over-QUIC (DoQ)
-      - "784:784/udp"
-      # Expose port 853 on UDP for DNS-over-DTLS (DoT)
-      - "853:853/udp"
-      # Expose port 8853 on UDP for DNS-over-TLS (DoT)
-      - "8853:8853/udp"
-      # Expose port 5443 on TCP and UDP for DNSCrypt
-      - "5443:5443/tcp"
-      - "5443:5443/udp"
-    volumes:
-      - ./adguard/work:/opt/adguardhome/work
-      - ./adguard/conf:/opt/adguardhome/conf
+networks:
+  default:
+    name: homeassistant_default
+    driver: bridge
