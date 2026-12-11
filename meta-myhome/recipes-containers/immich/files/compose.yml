@@ -45,6 +45,7 @@ services:
       MACHINE_LEARNING_WORKERS: "1"
       IMMICH_HAILO_FACE: "${IMMICH_HAILO_FACE:-1}"
       IMMICH_HAILO_OCR: "${IMMICH_HAILO_OCR:-1}"
+      HAILO_VDEVICE_GROUP_ID: "SHARED"
     restart: always
     healthcheck:
       disable: false
